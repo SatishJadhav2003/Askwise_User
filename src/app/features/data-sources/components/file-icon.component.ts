@@ -2,20 +2,22 @@ import { Component, Input } from '@angular/core';
 
 import { SourceKind } from '../../../core/source.models';
 
-/** A tile that says what a file is at a glance. Colour carries the same
- *  distinction the badge spells out: readable now, or stored for later. */
+/** A tile that says what a file is at a glance. Colour carries one
+ *  distinction only — the agent can read this, or it cannot. *How* it reads a
+ *  file is the badge's job, because a workbook and a PDF are not read the
+ *  same way. */
 @Component({
   selector: 'app-file-icon',
   standalone: true,
   template: `
     <span
       class="grid h-9 w-9 shrink-0 place-items-center rounded-lg border text-2xs font-semibold uppercase"
-      [class.border-accent]="kind === 'excel'"
-      [class.bg-accent-soft]="kind === 'excel'"
-      [class.text-accent]="kind === 'excel'"
-      [class.border-line]="kind !== 'excel'"
-      [class.bg-line-soft]="kind !== 'excel'"
-      [class.text-ink-3]="kind !== 'excel'"
+      [class.border-accent]="queryable"
+      [class.bg-accent-soft]="queryable"
+      [class.text-accent]="queryable"
+      [class.border-line]="!queryable"
+      [class.bg-line-soft]="!queryable"
+      [class.text-ink-3]="!queryable"
     >
       {{ label }}
     </span>
@@ -24,6 +26,7 @@ import { SourceKind } from '../../../core/source.models';
 export class FileIconComponent {
   @Input({ required: true }) kind!: SourceKind;
   @Input({ required: true }) name!: string;
+  @Input({ required: true }) queryable = false;
 
   /** The real extension, so a .md and a .json never look identical. */
   get label(): string {

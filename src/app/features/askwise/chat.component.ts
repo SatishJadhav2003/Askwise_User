@@ -1,34 +1,25 @@
-import { CommonModule } from '@angular/common';
 import {
   Component,
   ElementRef,
   OnInit,
   ViewChild,
   afterRender,
-  computed,
   effect,
   inject,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
-import { HealthService } from '../../core/health.service';
 import { AnswerComponent } from './components/answer.component';
 import { SourcePickerComponent } from './components/source-picker.component';
 import { WorkBlockComponent } from './components/work-block.component';
 import { ChatStore } from './chat.store';
 import { SourceSelectionStore } from './source-selection.store';
 
-interface WelcomeCard {
-  title: string;
-  hint: string;
-  question: string;
-}
-
 @Component({
   selector: 'app-chat',
   standalone: true,
   host: { class: 'block h-full' },
-  imports: [CommonModule, FormsModule, AnswerComponent, SourcePickerComponent, WorkBlockComponent],
+  imports: [FormsModule, AnswerComponent, SourcePickerComponent, WorkBlockComponent],
   template: `
     <div class="flex h-full min-h-0 flex-col">
       <!-- thread -->
@@ -36,30 +27,7 @@ interface WelcomeCard {
         @if (!store.turns().length) {
           <div class="flex min-h-full flex-col items-center justify-center px-7 py-10">
             <h1 class="mb-2.5 text-[44px] font-bold leading-tight tracking-[-0.03em]">AskWise</h1>
-            <p class="mb-[34px] text-[17px] text-ink-2">How can I help you today?</p>
-
-            <div class="grid w-full max-w-[700px] grid-cols-1 gap-3.5 sm:grid-cols-2">
-              @for (card of cards(); track card.title) {
-                <button
-                  type="button"
-                  (click)="askCard(card)"
-                  class="rounded-xl border border-line bg-canvas px-5 py-[18px] text-center
-                         transition-colors duration-150 hover:border-accent hover:bg-accent-soft
-                         focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
-                >
-                  <span class="block text-[15px] font-semibold">{{ card.title }}</span>
-                  <span class="mt-1 block text-[14px] text-ink-3">{{ card.hint }}</span>
-                </button>
-              }
-            </div>
-
-            <div class="mt-[30px] flex max-w-[640px] flex-wrap items-center justify-center gap-x-2 gap-y-1
-                        text-center text-[12.5px] text-ink-3">
-              <span class="h-[7px] w-[7px] shrink-0 rounded-full"
-                    [class.bg-ok]="health.online()" [class.bg-err]="!health.online()"></span>
-              <span>{{ health.modelLabel() }}</span>
-              <span>{{ sourcesLine() }}</span>
-            </div>
+            <p class="text-[17px] text-ink-2">How can I help you today?</p>
           </div>
         } @else {
           <div class="mx-auto max-w-thread px-7 pb-2 pt-[34px]">
@@ -127,7 +95,6 @@ interface WelcomeCard {
 })
 export class ChatComponent implements OnInit {
   readonly store = inject(ChatStore);
-  readonly health = inject(HealthService);
   readonly selection = inject(SourceSelectionStore);
 
   @ViewChild('thread') threadRef?: ElementRef<HTMLElement>;
@@ -162,50 +129,11 @@ export class ChatComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    void this.health.load();
     void this.selection.load();
-  }
-
-  /** Derived from whatever is loaded — never hard-coded to a dataset. */
-  readonly cards = computed<WelcomeCard[]>(() => {
-    const health = this.health.health();
-    const cards: WelcomeCard[] = [
-      { title: 'What information is available?', hint: 'across every source',
-        question: 'What information is available?' },
-    ];
-    if (!health) return cards;
-
-    const database = health.database;
-    const connected = !!database?.configured && database.connected;
-    if (connected) {
-      cards.push({
-        title: `Summarise ${database.database}`,
-        hint: 'what the database holds',
-        question: 'What tables are in the database and what do they contain?',
-      });
-    }
-    for (const file of health.workbooks.slice(0, connected ? 2 : 3)) {
-      cards.push({
-        title: `Summarise ${file.replace(/\.(xlsx|xlsm|xls)$/i, '')}`,
-        hint: 'key figures at a glance',
-        question: `Summarise the data in ${file}`,
-      });
-    }
-    return cards;
-  });
-
-  sourcesLine(): string {
-    const sources = this.health.sources();
-    return sources.length ? '· ' + sources.join(' · ') : '· no data sources found';
   }
 
   canSend(): boolean {
     return !!this.question.trim() && !this.store.running();
-  }
-
-  askCard(card: WelcomeCard): void {
-    this.question = card.question;
-    this.submit();
   }
 
   submit(): void {

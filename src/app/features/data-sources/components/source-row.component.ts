@@ -15,7 +15,7 @@ import { FileIconComponent } from './file-icon.component';
   imports: [FileIconComponent],
   template: `
     <div class="flex items-center gap-3.5 px-4 py-3">
-      <app-file-icon [kind]="source.kind" [name]="source.name" />
+      <app-file-icon [kind]="source.kind" [name]="source.name" [queryable]="source.queryable" />
 
       <div class="min-w-0 flex-1">
         <p class="truncate text-sm font-medium text-ink">{{ source.name }}</p>
@@ -32,7 +32,7 @@ import { FileIconComponent } from './file-icon.component';
         [class.text-ink-3]="!source.queryable"
         [title]="source.readiness"
       >
-        {{ source.queryable ? 'Queryable' : 'Stored only' }}
+        {{ badge() }}
       </span>
 
       @if (confirming()) {
@@ -73,6 +73,13 @@ export class SourceRowComponent {
   @Output() readonly remove = new EventEmitter<string>();
 
   readonly confirming = signal(false);
+
+  /** A workbook is computed over; a document is quoted from. Calling both
+   *  "Queryable" would promise totals a PDF cannot give. */
+  badge(): string {
+    if (!this.source.queryable) return 'Stored only';
+    return this.source.kind === 'document' ? 'Quotable' : 'Queryable';
+  }
 
   size(): string {
     return formatBytes(this.source.size_bytes);

@@ -34,6 +34,6 @@ export interface UploadOutcome {
 export interface QueryableSource {
   id: string;
   label: string;
-  kind: 'excel' | 'sql';
+  kind: 'excel' | 'document' | 'sql';
   detail: string;
 }

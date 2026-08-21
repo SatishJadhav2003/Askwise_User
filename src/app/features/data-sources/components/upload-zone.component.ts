@@ -32,8 +32,8 @@ import { Component, ElementRef, EventEmitter, Input, Output, ViewChild, signal }
         </svg>
         <p class="text-sm font-medium text-ink">Drop files here, or click to choose</p>
         <p class="mt-1 text-xs text-ink-3">
-          Excel workbooks become queryable. CSV, text, markdown and documents are stored
-          until their reader is built.
+          Excel workbooks can be queried and PDFs can be quoted from. CSV, text and
+          other formats are stored until their reader is built.
         </p>
       }
     </div>

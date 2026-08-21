@@ -64,7 +64,7 @@ import { SourcesStore } from './sources.store';
           <section class="mt-8">
             <div class="mb-2.5 flex items-baseline justify-between px-1">
               <h2 class="text-2xs font-semibold uppercase tracking-[0.08em] text-ink-3">
-                Queryable by the agent
+                Readable by the agent
               </h2>
               <span class="text-xs text-ink-3 tnum">{{ store.queryable().length }}</span>
             </div>
@@ -90,8 +90,8 @@ import { SourcesStore } from './sources.store';
               }
             </div>
             <p class="mt-2.5 px-1 text-xs text-ink-3">
-              These are kept safely, but the agent cannot answer questions from them yet —
-              only Excel workbooks and the configured database are readable today.
+              These are kept safely, but the agent cannot read them yet — today it reads
+              Excel workbooks, PDF documents and the configured database.
             </p>
           </section>
         }

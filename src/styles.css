@@ -1,1 +1,97 @@
-/* You can add global styles to this file, and also import other style files */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------------------------------------------------------------------------
+   Design tokens.
+
+   The palette is carried over unchanged from the FastAPI debug UI so the
+   Angular portal reads as the same product. Light values live on bare :root;
+   dark redefines only the same names, both under the system preference and
+   under an explicit data-theme, so the topbar toggle wins in either direction.
+--------------------------------------------------------------------------- */
+:root {
+  --bg: #ffffff;
+  --shell: #fafbfc;
+  --line: #e6e8ec;
+  --line-soft: #f0f1f4;
+  --ink: #14161a;
+  --ink-2: #565e6c;
+  --ink-3: #8b93a1;
+  --accent: #2f6bff;
+  --accent-ink: #ffffff;
+  --accent-soft: #eef3ff;
+  --ok: #21a179;
+  --err: #d64545;
+
+  /* Charts. Bars and lines use one hue — length and position already encode
+     magnitude; pie slices, sorted by size, use an ordinal ramp of that hue.
+     Light and dark steps are chosen separately, never flipped. */
+  --viz-hue: #2a78d6;
+  --viz-1: #86b6ef; --viz-2: #5598e7; --viz-3: #2a78d6; --viz-4: #1c5cab; --viz-5: #104281;
+  --viz-grid: #e1e0d9;
+  --viz-axis: #c3c2b7;
+  --viz-muted: #898781;
+  --viz-surface: #fafbfc;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #101317;
+    --shell: #0b0d10;
+    --line: #242931;
+    --line-soft: #1a1e24;
+    --ink: #e9ebef;
+    --ink-2: #a6adba;
+    --ink-3: #767e8c;
+    --accent: #4f83ff;
+    --accent-ink: #ffffff;
+    --accent-soft: #182034;
+    --ok: #45c39a;
+    --err: #f07171;
+
+    --viz-hue: #3987e5;
+    --viz-1: #b7d3f6; --viz-2: #86b6ef; --viz-3: #5598e7; --viz-4: #2a78d6; --viz-5: #1c5cab;
+    --viz-grid: #2c2c2a; --viz-axis: #383835; --viz-muted: #898781; --viz-surface: #0b0d10;
+  }
+}
+
+:root[data-theme='dark'] {
+  --bg: #101317;
+  --shell: #0b0d10;
+  --line: #242931;
+  --line-soft: #1a1e24;
+  --ink: #e9ebef;
+  --ink-2: #a6adba;
+  --ink-3: #767e8c;
+  --accent: #4f83ff;
+  --accent-ink: #ffffff;
+  --accent-soft: #182034;
+  --ok: #45c39a;
+  --err: #f07171;
+
+  --viz-hue: #3987e5;
+  --viz-1: #b7d3f6; --viz-2: #86b6ef; --viz-3: #5598e7; --viz-4: #2a78d6; --viz-5: #1c5cab;
+  --viz-grid: #2c2c2a; --viz-axis: #383835; --viz-muted: #898781; --viz-surface: #0b0d10;
+}
+
+html, body { height: 100%; }
+
+body {
+  @apply bg-canvas text-ink font-sans text-base antialiased;
+  margin: 0;
+}
+
+/* A quiet scrollbar. The default macOS overlay bar is fine; this only matters
+   where a pane scrolls under the cursor. */
+@layer utilities {
+  .thin-scroll { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  .thin-scroll::-webkit-scrollbar { width: 10px; height: 10px; }
+  .thin-scroll::-webkit-scrollbar-track { background: transparent; }
+  .thin-scroll::-webkit-scrollbar-thumb {
+    background: var(--line); border-radius: 6px;
+    border: 3px solid transparent; background-clip: content-box;
+  }
+  .thin-scroll::-webkit-scrollbar-thumb:hover { background-color: var(--ink-3); background-clip: content-box; }
+  .tnum { font-variant-numeric: tabular-nums; }
+}
